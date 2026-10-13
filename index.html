@@ -17,6 +17,9 @@
       content="Heidi Simelius - Laulaja, lauluntekijä ja esiintyjä"
     />
     <meta name="author" content="Heidi Simelius" />
+    <meta name="creator" content="Jani Suoranta" />
+    <link rel="author" href="https://www.linkedin.com/in/janisuoranta/" />
+    <link rel="author" href="/humans.txt" />
     <!--
       Rewritten per route at build time (vite.config.ts) and by PageMeta at runtime.
       Removed from 404.html, and Helmet drops it on /admin and /login.
@@ -83,6 +86,25 @@
       property="twitter:image"
       content="https://www.heidisimelius.fi/images/pressikuvat-Titta-Toivanen/Heidi-Simelius-kuvat-Titta-Toivanen-1.jpg"
     />
+
+    <!--
+      Site-wide WebSite node. No data-rh, so react-helmet-async leaves it alone and it
+      ships in every prebuilt route. Page-specific JSON-LD comes from <StructuredData>.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Heidi Simelius",
+        "url": "https://www.heidisimelius.fi/",
+        "creator": {
+          "@type": "Person",
+          "name": "Jani Suoranta",
+          "url": "https://www.linkedin.com/in/janisuoranta/",
+          "sameAs": ["https://www.linkedin.com/in/janisuoranta/"]
+        }
+      }
+    </script>
   </head>
 
   <body>

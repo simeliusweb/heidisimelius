@@ -1,0 +1,9 @@
+/* TEAM */
+Developer: Jani Suoranta
+LinkedIn: https://www.linkedin.com/in/janisuoranta/
+
+/* SITE */
+Last update: 2026/10/13
+Language: Finnish
+Standards: HTML5, CSS3
+Components: Vite, React, TypeScript, Tailwind CSS, shadcn/ui, Supabase, Vercel
