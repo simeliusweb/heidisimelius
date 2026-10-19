@@ -2,7 +2,7 @@
 import crypto from "node:crypto";
 import { spec, expect, record, test, pinClock } from "../support/fixtures";
 import { BASE_URL, REPO, ROUTES, T0, previewHeaders } from "../support/env";
-import { gotoSettled, headInfo, jsonLd, eventsOf, settle } from "../support/site";
+import { gotoSettled, headInfo, jsonLd, eventsOf, settle, isSiteNode } from "../support/site";
 import { anonGet } from "../support/rest";
 import { pageMetadata, routeMetadata, canonicalUrl } from "../../src/config/metadata";
 
@@ -137,9 +137,11 @@ spec({ id: "D9", title: "JSON-LD lint per route", tier: "gate", env: ["L", "P", 
   const created = new Map((await anonGet<{ title: string; performance_date: string; created_at: string }>(run.targetRef, "gigs?select=title,performance_date,created_at")).map((g) => [`${g.title}|${new Date(g.performance_date).toISOString()}`, g.created_at]));
   for (const [route, check] of Object.entries(expectBlocks)) {
     await gotoSettled(page, route);
-    const blocks = await jsonLd(page);
+    const all = await jsonLd(page);
+    expect(all.filter(isSiteNode), `${route}: site-wide WebSite node`).toHaveLength(1);
+    const blocks = all.filter((j) => !isSiteNode(j));
     check(blocks);
-    const text = JSON.stringify(blocks);
+    const text = JSON.stringify(all);
     expect(text, `${route}: null values`).not.toMatch(/:null[,}]/);
     expect(text, `${route}: empty strings`).not.toMatch(/:""/);
     expect(text, `${route}: http URLs`).not.toMatch(/"http:\/\//);
@@ -170,8 +172,9 @@ spec({ id: "D10", title: "timezone correctness of dates and JSON-LD", tier: "gat
 });
 
 spec({ id: "D14", title: "head hygiene through SPA navigation incl. a 404", tier: "gate", env: ["L"], data: "read" }, async ({ page }) => {
+  // ld counts include the site-wide WebSite node from index.html
   const want: Record<string, { ld: number; canonical: number }> = {
-    "/": { ld: 0, canonical: 1 }, "/keikat": { ld: 1, canonical: 1 }, "/bio": { ld: 1, canonical: 1 }, "/this-page-does-not-exist-e2e": { ld: 0, canonical: 0 },
+    "/": { ld: 1, canonical: 1 }, "/keikat": { ld: 2, canonical: 1 }, "/bio": { ld: 2, canonical: 1 }, "/this-page-does-not-exist-e2e": { ld: 1, canonical: 0 },
   };
   await gotoSettled(page, "/");
   for (const target of ["/keikat", "/bio", "/keikat", "/this-page-does-not-exist-e2e"]) {

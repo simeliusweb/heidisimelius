@@ -115,10 +115,12 @@ spec({ id: "A30", title: "head after SPA navigation both ways", tier: "gate", en
     const h = await headInfo(page);
     expect(h.canonical, `${target} canonical`).toEqual([`https://www.heidisimelius.fi${target === "/" ? "/" : target}`]);
     expect(h.ogUrl).toEqual(h.canonical);
-    const types = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => {
+    const allTypes = await page.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => {
       const j = JSON.parse(s.textContent || "null");
       return Array.isArray(j) ? (j[0]?.["@type"] ?? "[]") : j?.["@type"];
     }));
+    expect(allTypes.filter((t) => t === "WebSite"), `${target} site-wide WebSite node`).toHaveLength(1);
+    const types = allTypes.filter((t) => t !== "WebSite");
     const want = target === "/keikat" ? [/Event/] : target === "/bio" ? [/^Person$/] : target === "/laulunopetus" ? [/^Service$/] : [];
     expect(types.length, `${target} JSON-LD blocks ${JSON.stringify(types)}`).toBeLessThanOrEqual(1);
     if (want.length && types.length) expect(String(types[0])).toMatch(want[0]);

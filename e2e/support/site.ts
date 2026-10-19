@@ -47,6 +47,9 @@ export async function loadAllImages(page: Page, timeout = 30_000) {
   await page.waitForFunction(() => [...document.images].every((i) => i.complete), undefined, { timeout }).catch(() => {});
 }
 
+/** The static site-wide WebSite node in index.html (no data-rh): every route carries exactly one, next to its own blocks. */
+export const isSiteNode = (j: unknown) => (j as { "@type"?: string } | null)?.["@type"] === "WebSite";
+
 export async function jsonLd(page: Page): Promise<unknown[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => {
