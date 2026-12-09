@@ -100,5 +100,10 @@
     "vite": "^5.4.19",
     "vite-plugin-sitemap": "^0.8.2",
     "vitest": "3.2.7"
+  },
+  "overrides": {
+    "@vercel/node": {
+      "undici": "^6.27.0"
+    }
   }
 }
