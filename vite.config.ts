@@ -138,9 +138,10 @@ const perRouteMeta = (): Plugin => ({
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    // No `host`: the dev server listens on localhost only. Exposing it to the network made
+    // CVE-2026-140097 (Vite dev-server RCE, actively exploited) reachable from the LAN.
     port: 8080,
-    // The e2e suite stores the test admin's session here; never serve it to the LAN.
+    // The e2e suite stores the test admin's session here; never serve it, even locally.
     fs: { deny: [".env", ".env.*", "*.{crt,pem}", "e2e/.auth/**"] },
   },
   plugins: [
@@ -148,8 +149,11 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     sitemap({
       hostname: SITE_URL,
-      // "/" is emitted by the plugin itself; listing it again duplicates the entry.
-      dynamicRoutes: ROUTES.filter((route) => route !== "/"),
+      // The sitemap is exactly ROUTES. `extensions: []` stops the plugin from scanning dist for
+      // .html files: under Vite 7 it runs after perRouteMeta, would find every per-route copy and
+      // 404.html, and list /404 plus each route twice (the D5 e2e gate expects exactly 6 URLs).
+      extensions: [],
+      dynamicRoutes: ROUTES,
     }),
     perRouteMeta(),
   ].filter(Boolean),
