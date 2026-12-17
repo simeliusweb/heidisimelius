@@ -8,6 +8,9 @@
 
 
 ## Update log for Vercel deployments:
+17.12. JSu
+* Security update: Vite 7.3.8 (CVE-2026-140097), dev server on localhost only.
+
 10.10. JSu
 * Test for automatic deployments to be turned off.
 
